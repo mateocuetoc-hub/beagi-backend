@@ -29,31 +29,88 @@ public class AlmacenamientoImagenService {
         this.cloudinary = cloudinary;
     }
 
+    // Agrupa los datos necesarios para mostrar y gestionar una imagen.
+    public record ImagenAlmacenada(String url, String publicId) {
+    }
+
     public String subirImagen(MultipartFile archivo) {
+        Map<?, ?> resultado = subirArchivo(
+                archivo,
+                "beagi/productos");
+
+        return obtenerCampoObligatorio(resultado, "secure_url");
+    }
+
+    public ImagenAlmacenada subirDisenoTaza(MultipartFile archivo) {
+        Map<?, ?> resultado = subirArchivo(
+                archivo,
+                "beagi/disenos-tazas");
+
+        return new ImagenAlmacenada(
+                obtenerCampoObligatorio(resultado, "secure_url"),
+                obtenerCampoObligatorio(resultado, "public_id"));
+    }
+
+    // Centraliza la validación y la subida para ambos catálogos.
+    private Map<?, ?> subirArchivo(
+            MultipartFile archivo,
+            String carpeta) {
+
         validarImagen(archivo);
 
         try {
-            Map<?, ?> resultado = cloudinary
+            return cloudinary
                     .uploader()
                     .upload(
                             archivo.getBytes(),
                             ObjectUtils.asMap(
-                                    "folder", "beagi/productos",
+                                    "folder", carpeta,
                                     "resource_type", "image",
                                     "unique_filename", true,
                                     "overwrite", false));
-
-            Object urlSegura = resultado.get("secure_url");
-
-            if (urlSegura == null) {
-                throw new IllegalStateException(
-                        "Cloudinary no devolvió la URL de la imagen.");
-            }
-
-            return urlSegura.toString();
         } catch (IOException exception) {
             throw new IllegalStateException(
                     "No fue posible subir la imagen.",
+                    exception);
+        }
+    }
+
+    private String obtenerCampoObligatorio(
+            Map<?, ?> resultado,
+            String campo) {
+
+        Object valor = resultado.get(campo);
+
+        if (!(valor instanceof String texto) || texto.isBlank()) {
+            throw new IllegalStateException(
+                    "Cloudinary no devolvió el campo " + campo + ".");
+        }
+
+        return texto;
+    }
+
+    public void eliminarImagen(String publicId) {
+        if (publicId == null || publicId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El identificador de la imagen es obligatorio.");
+        }
+
+        try {
+            Map<?, ?> resultado = cloudinary.uploader().destroy(
+                    publicId,
+                    ObjectUtils.asMap(
+                            "resource_type", "image",
+                            "invalidate", true));
+
+            Object estado = resultado.get("result");
+
+            if (!"ok".equals(estado) && !"not found".equals(estado)) {
+                throw new IllegalStateException(
+                        "Cloudinary no confirmó la eliminación.");
+            }
+        } catch (IOException exception) {
+            throw new IllegalStateException(
+                    "No fue posible eliminar la imagen.",
                     exception);
         }
     }
