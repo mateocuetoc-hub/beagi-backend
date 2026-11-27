@@ -43,6 +43,7 @@ public class CategoriaService {
 
         Categoria categoria = categoriaExistente.get();
         categoria.setNombre(datosActualizados.getNombre());
+        categoria.setSeccion(datosActualizados.getSeccion());
 
         return Optional.of(categoriaRepository.save(categoria));
     }
