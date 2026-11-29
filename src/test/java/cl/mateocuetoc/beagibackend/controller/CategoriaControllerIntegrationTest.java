@@ -160,4 +160,40 @@ class CategoriaControllerIntegrationTest {
 
         assertFalse(categoriaRepository.existsById(categoriaGuardada.getId()));
     }
+
+    @Test
+    void crearYActualizarCategoriaGuardaLaSeccion() throws Exception {
+        mockMvc.perform(post("/api/categorias")
+                        .with(httpBasic(ADMIN_USERNAME, ADMIN_PASSWORD))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nombre": "Puños removibles",
+                                  "seccion": "CONFECCIONES"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.seccion").value("CONFECCIONES"));
+
+        Categoria creada = categoriaRepository.findAll().get(0);
+        assertEquals("CONFECCIONES", creada.getSeccion().name());
+
+        mockMvc.perform(put("/api/categorias/{id}", creada.getId())
+                        .with(httpBasic(ADMIN_USERNAME, ADMIN_PASSWORD))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nombre": "Tazas personalizadas",
+                                  "seccion": "SUBLIMACION"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.seccion").value("SUBLIMACION"));
+
+        Categoria actualizada = categoriaRepository
+                .findById(creada.getId())
+                .orElseThrow();
+
+        assertEquals("SUBLIMACION", actualizada.getSeccion().name());
+    }
 }

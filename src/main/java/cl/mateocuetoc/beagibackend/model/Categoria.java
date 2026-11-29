@@ -5,6 +5,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 public class Categoria {
@@ -15,6 +19,15 @@ public class Categoria {
 
     @NotBlank(message = "El nombre de la categoria es obligatorio")
     private String nombre;
+
+    // La sección de la categoría determina dónde aparecen sus productos.
+    // ABRIGOS mantiene la clasificación de los registros actuales.
+    @NotNull(message = "La sección es obligatoria")
+    @Enumerated(EnumType.STRING)
+    @Column(
+            nullable = false,
+            columnDefinition = "varchar(30) default 'ABRIGOS'")
+    private SeccionCatalogo seccion = SeccionCatalogo.ABRIGOS;
 
     public Categoria() {
     }
@@ -38,5 +51,13 @@ public class Categoria {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public SeccionCatalogo getSeccion() {
+        return seccion;
+    }
+
+    public void setSeccion(SeccionCatalogo seccion) {
+        this.seccion = seccion;
     }
 }

@@ -56,16 +56,19 @@ public class ConfiguracionSeguridad {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/productos/**",
-                                "/api/categorias/**")
+                                "/api/categorias/**",
+                                "/api/disenos-tazas")
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.HEAD,
                                 "/api/productos/**",
-                                "/api/categorias/**")
+                                "/api/categorias/**",
+                                "/api/disenos-tazas")
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/pedidos")
+                                "/api/pedidos",
+                                "/api/solicitudes-tazas")
                         .permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/api/**").hasRole("ADMIN")
