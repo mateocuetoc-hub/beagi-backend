@@ -67,7 +67,8 @@ public class ConfiguracionSeguridad {
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/pedidos")
+                                "/api/pedidos",
+                                "/api/solicitudes-tazas")
                         .permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/api/**").hasRole("ADMIN")
