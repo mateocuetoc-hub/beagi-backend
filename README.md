@@ -424,10 +424,14 @@ La aplicación incluye un `Dockerfile` multi-stage:
 3. Render recibe las variables de entorno y expone el puerto asignado.
 4. La API se conecta a PostgreSQL en Neon y almacena las imágenes en Cloudinary.
 
-Despliegue actual:
+## Despliegue
 
-- **API:** [beagi-backend.onrender.com](https://beagi-backend.onrender.com/api/productos)
-- **Frontend:** [BeaGi ModaCircular](https://mateocuetoc-hub.github.io/BeaGi-ModaCircular/)
+- **Frontend.** La [tienda BeaGi](https://mateocuetoc-hub.github.io/BeaGi-ModaCircular/) se publica en GitHub Pages.
+- **API.** Render ejecuta el backend con el `Dockerfile` del repositorio. La aplicación usa el puerto indicado por `PORT`.
+- **Base de datos.** Neon es el proveedor de PostgreSQL configurado para producción. La API recibe la URL JDBC y las credenciales mediante `BEAGI_DB_URL`, `BEAGI_DB_USERNAME` y `BEAGI_DB_PASSWORD`.
+- **Imágenes.** Cloudinary almacena las imágenes del catálogo y de las solicitudes de tazas.
+
+Para comprobar el despliegue, abre la [consulta pública de productos](https://beagi-backend.onrender.com/api/productos). La respuesta esperada es una lista JSON. Si la pantalla de arranque persiste, revisa los registros del servicio en Render para ver si la API inició y se conectó a PostgreSQL.
 
 ## Estado actual
 
