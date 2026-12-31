@@ -95,6 +95,36 @@ class SolicitudTazaControllerIntegrationTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"TAZA_11OZ_V1", "TAZA_11OZ_V2"})
+    void guardaLaVersionExplicitaYConservaLaSolicitudAnterior(
+            String versionPlantilla) throws Exception {
+        prepararSubida();
+
+        var anterior = repository.saveAndFlush(new SolicitudTaza(
+                "Cliente anterior", "+56911112222", null,
+                "pruebas/solicitudes/anterior", "png",
+                new BigDecimal("1.25"), BigDecimal.ZERO, BigDecimal.ZERO));
+
+        var datos = datosValidos();
+        datos.set("versionPlantilla", versionPlantilla);
+
+        mockMvc.perform(multipart(RUTA)
+                        .file(crearImagen())
+                        .params(datos))
+                .andExpect(status().isCreated());
+
+        assertEquals(2, repository.count());
+        var nueva = repository.findAll().stream()
+                .filter(solicitud -> !solicitud.getId().equals(anterior.getId()))
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals(versionPlantilla, nueva.getVersionPlantilla());
+        assertEquals("TAZA_11OZ_V1", repository.findById(anterior.getId())
+                .orElseThrow().getVersionPlantilla());
+    }
+
+    @ParameterizedTest
     @CsvSource({
             "nombreCliente, ''",
             "telefonoCliente, no-es-numero",
@@ -109,7 +139,11 @@ class SolicitudTazaControllerIntegrationTest {
             "posicionVertical, -Infinity",
             "escala,",
             "posicionHorizontal,",
-            "posicionVertical,"
+            "posicionVertical,",
+            "versionPlantilla, TAZA_11OZ_V3",
+            "versionPlantilla, ''",
+            "versionPlantilla, taza_11oz_v2",
+            "versionPlantilla, ' TAZA_11OZ_V2 '"
     })
     void datosInvalidosDevuelven400SinSubirImagen(
             String campo,

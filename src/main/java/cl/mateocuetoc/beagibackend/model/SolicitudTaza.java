@@ -17,6 +17,9 @@ import jakarta.persistence.Table;
 @Table(name = "solicitud_taza")
 public class SolicitudTaza {
 
+    public static final String VERSION_PLANTILLA_V1 = "TAZA_11OZ_V1";
+    public static final String VERSION_PLANTILLA_V2 = "TAZA_11OZ_V2";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -50,7 +53,7 @@ public class SolicitudTaza {
 
     // Identifica las reglas del visor utilizadas al crear la solicitud.
     @Column(nullable = false, length = 30, updatable = false)
-    private String versionPlantilla = "TAZA_11OZ_V1";
+    private String versionPlantilla;
 
     @Column(nullable = false, updatable = false)
     private Instant fechaCreacion;
@@ -68,6 +71,21 @@ public class SolicitudTaza {
             BigDecimal escala,
             BigDecimal posicionHorizontal,
             BigDecimal posicionVertical) {
+        this(nombreCliente, telefonoCliente, observaciones, imagenPublicId,
+                imagenFormato, escala, posicionHorizontal, posicionVertical,
+                VERSION_PLANTILLA_V1);
+    }
+
+    public SolicitudTaza(
+            String nombreCliente,
+            String telefonoCliente,
+            String observaciones,
+            String imagenPublicId,
+            String imagenFormato,
+            BigDecimal escala,
+            BigDecimal posicionHorizontal,
+            BigDecimal posicionVertical,
+            String versionPlantilla) {
 
         this.nombreCliente = nombreCliente.strip();
         this.telefonoCliente = telefonoCliente.strip();
@@ -81,6 +99,7 @@ public class SolicitudTaza {
         this.escala = normalizarAjuste(escala);
         this.posicionHorizontal = normalizarAjuste(posicionHorizontal);
         this.posicionVertical = normalizarAjuste(posicionVertical);
+        this.versionPlantilla = versionPlantilla;
         this.fechaCreacion = Instant.now();
     }
 
