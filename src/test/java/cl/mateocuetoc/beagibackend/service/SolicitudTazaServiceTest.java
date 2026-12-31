@@ -116,6 +116,7 @@ class SolicitudTazaServiceTest {
                 new BigDecimal("1.25"),
                 new BigDecimal("45"),
                 new BigDecimal("-20"),
-                imagen);
+                imagen,
+                null);
     }
 }

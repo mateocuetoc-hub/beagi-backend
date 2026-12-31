@@ -28,6 +28,17 @@ public class SolicitudTazaService {
     }
 
     public SolicitudTazaCreadaResponse crear(CrearSolicitudTazaRequest request) {
+        String versionPlantilla = request.versionPlantilla();
+
+        if (versionPlantilla == null) {
+            versionPlantilla = SolicitudTaza.VERSION_PLANTILLA_V1;
+        } else if (!SolicitudTaza.VERSION_PLANTILLA_V1.equals(versionPlantilla)
+                && !SolicitudTaza.VERSION_PLANTILLA_V2.equals(versionPlantilla)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "versionPlantilla debe ser TAZA_11OZ_V1 o TAZA_11OZ_V2.");
+        }
+
         // Validamos antes de enviar el archivo a Cloudinary.
         try {
             validacionImagenes.validarImagen(request.imagen());
@@ -58,7 +69,8 @@ public class SolicitudTazaService {
                     imagen.formato(),
                     request.escala(),
                     request.posicionHorizontal(),
-                    request.posicionVertical());
+                    request.posicionVertical(),
+                    versionPlantilla);
 
             SolicitudTaza guardada = repository.saveAndFlush(solicitud);
 

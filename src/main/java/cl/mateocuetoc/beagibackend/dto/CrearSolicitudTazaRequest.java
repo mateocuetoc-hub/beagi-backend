@@ -44,5 +44,7 @@ public record CrearSolicitudTazaRequest(
         BigDecimal posicionVertical,
 
         @NotNull(message = "Debes seleccionar una imagen")
-        MultipartFile imagen) {
+        MultipartFile imagen,
+
+        String versionPlantilla) {
 }
